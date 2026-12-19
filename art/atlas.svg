@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290">
+<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#3a3a58"/><stop offset=".57" stop-color="#d58270"/><stop offset="1" stop-color="#f7bf88"/></linearGradient>
+  <linearGradient id="tarmac" x2="0" y2="1"><stop stop-color="#625052"/><stop offset="1" stop-color="#232b40"/></linearGradient>
+  <linearGradient id="paint" x2="0" y2="1"><stop stop-color="#ffe392"/><stop offset="1" stop-color="#cf783b"/></linearGradient>
+  <radialGradient id="haze"><stop stop-color="#ffe09b" stop-opacity=".78"/><stop offset="1" stop-color="#ffe09b" stop-opacity="0"/></radialGradient>
+</defs>
+<path fill="url(#sky)" d="M0 0h480v290H0z"/>
+<circle fill="url(#haze)" cx="342" cy="91" r="111"/><circle fill="#ffd8a0" cx="342" cy="91" r="38"/>
+<path fill="#7e5967" d="M0 145l52-50 48 29 44-63 62 58 30-36 46 51 50-15 38 20 56-57 54 42v89H0z"/>
+<path fill="#59465c" d="M0 166l56-21 51 10 65-29 55 32 42-9 60 12 39-17 57 2 55-20v107H0z"/>
+<path fill="#704b45" d="M0 179l62-18 74 13 59-5 35 6 32-5 51 8 68-20 99 25v107H0z"/>
+<path fill="url(#tarmac)" d="M238 171c-25 18-21 27 17 35 52 8 107 22 225 84H0c110-55 158-66 208-77 37-8-24-11-4-31l20-11z"/>
+<path d="M224 171l-20 11c-20 20 41 23 4 31C158 224 110 235 0 290m238-119c-25 18-21 27 17 35 52 8 107 22 225 84" fill="none" stroke="#ffce9e" stroke-width="2"/>
+<path d="M230 172c-21 16-20 28 2 35 36 10 43 20-67 83" stroke="#ffd38a" stroke-width="2" stroke-dasharray="5 8" fill="none"/>
+<path stroke="#251e30" stroke-width="3" d="M163 197v18m112-25v14m14 5v19m-175 1v25m263-24v36"/><path stroke="#ffd086" stroke-width="3" d="M162 197h6m106-7h5m9 19h6m-182 20h7m256 1h7"/>
+<ellipse cx="228" cy="252" rx="61" ry="10" fill="#151826" opacity=".75"/>
+<path fill="#181a26" d="M177 221h20v33h-20zm83 0h20v33h-20z"/>
+<path fill="url(#paint)" stroke="#ffdea0" d="m179 224 5-12 13-6 12-13h40l13 13 13 5 4 13-4 19h-92z"/>
+<path fill="#252a3c" d="m202 207 8-11h38l9 11zm-19 21h92l-3 13h-86z"/>
+<path fill="#ff6e78" d="M184 227h24v6h-23zm65 0h24l-1 6h-23z"/>
+<path fill="#f5e6bb" d="M220 229h17v5h-17z"/><path stroke="#ffc977" stroke-width="2" d="m218 249-9 22m32-22 14 22" opacity=".68"/>
+</svg>

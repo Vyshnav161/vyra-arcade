@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#131820"><meta name="description" content="Outrun Atlas, an endless 3D procedural highway and rally driving game in Vyra Arcade.">
+<title>Outrun Atlas | Vyra Arcade</title><link rel="icon" href="../../mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css"><script defer src="./engine.js"></script><script defer src="./render.js"></script><script defer src="./webgl.js"></script><script defer src="./game.js"></script>
+</head><body>
+<main id="app">
+<canvas id="world" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="back" href="../../"><img src="../../mark.svg" alt="" width="27" height="27"> <span>← VYRA ARCADE</span></a>
+  <span class="edition">ATLAS MOTOR CLUB <b>/</b> 04</span>
+  <div class="bar-actions"><button id="sound" type="button" aria-pressed="false" aria-label="Toggle sound" title="Toggle sound">SOUND OFF</button><button id="pause" type="button" hidden>Ⅱ <span>PAUSE</span></button></div>
+</header>
+<section id="menu" class="menu" aria-labelledby="title">
+  <div class="lead"><div class="kicker"><i></i> VYRA ARCADE ORIGINAL <b>/</b> 3D OPEN ROAD SERIES</div>
+  <h1 id="title">OUTRUN <em>ATLAS</em></h1>
+  <p>Overtake on the highway. Race the clock in the hills. The road keeps going, and every route seed changes what’s around the bend.</p>
+  <div class="start-line"><button id="start" class="primary" type="button">START ENGINE <span>↗</span></button><button id="guide" type="button" class="quiet">How to drive</button></div>
+  <div id="best" class="best" aria-label="Personal best"></div></div>
+  <div class="setup">
+  <fieldset><legend>01 / DRIVE MODE</legend>
+    <div class="mode-grid">
+      <button id="highway" data-mode="highway" type="button" aria-pressed="true"><strong>Highway Rush</strong><small>Traffic · Near misses</small></button>
+      <button id="rally" data-mode="rally" type="button" aria-pressed="false"><strong>Checkpoint Rally</strong><small>Tight bends · Beat the clock</small></button>
+      <button id="free" data-mode="free" type="button" aria-pressed="false"><strong>Free Drive</strong><small>No timer · No damage</small></button>
+    </div>
+  </fieldset>
+  <fieldset><legend>02 / GARAGE</legend><div class="car-grid" id="cars"></div></fieldset>
+  <fieldset class="route"><legend>03 / ROUTE SEED</legend>
+    <div class="seed-row"><label for="seed" class="sr">Route seed</label><input id="seed" spellcheck="false" autocomplete="off" maxlength="22"><button type="button" id="reroll">NEW ROUTE ↻</button></div>
+    <small>Reuse a seed with the same mode to drive the same road.</small>
+  </fieldset>
+  </div>
+</section>
+<section id="hud" aria-label="Driving instruments" hidden>
+  <div class="cluster">
+    <div class="location"><span id="modeLabel"></span><strong id="region"></strong><small id="surface"></small></div>
+    <div class="race-stats"><div><span>KM</span><strong id="distance">0.00</strong></div><div><span>SCORE</span><strong id="score">0</strong></div><div><span id="goalLabel">NEXT GATE</span><strong id="goal">750 m</strong></div></div>
+  </div>
+  <div id="notice" class="notice" aria-live="polite"></div>
+  <div class="gauges">
+    <div class="speed"><strong id="speed">000</strong><span>KM/H</span></div>
+    <div class="meters"><label>CAR <progress id="health" max="100" value="100" aria-label="Car condition"></progress></label><label>BOOST <progress id="boost" max="100" value="68" aria-label="Boost charge"></progress></label></div>
+  </div>
+  <div class="controls" id="controls" aria-label="Touch driving controls">
+    <div><button data-hold="left" aria-label="Steer left">◀</button><button data-hold="right" aria-label="Steer right">▶</button></div>
+    <div><button data-hold="brake" aria-label="Brake">BRAKE</button><button data-hold="boost" aria-label="Boost">⚡</button><button data-hold="gas" aria-label="Accelerate">ACCEL</button></div>
+  </div>
+  <p id="keys" class="key-hint">WASD / ARROWS TO DRIVE <b>·</b> SPACE BOOST <b>·</b> P PAUSE</p>
+</section>
+<dialog id="dialog" aria-labelledby="modalTitle"><div id="modalBody"></div></dialog>
+<footer id="foot"><span>PROCEDURAL ROADS <b>·</b> 5 BIOMES</span><span>PLAY WITH KEYBOARD OR TOUCH</span></footer>
+</main></body></html>
