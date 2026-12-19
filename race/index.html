@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1016"><meta name="description" content="Race three neon circuits in Apex After Dark, a free browser arcade racer.">
+<title>Apex After Dark | Vyra Arcade</title><link rel="icon" href="../mark.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css"><script defer src="../engine.js"></script><script defer src="../game.js"></script></head>
+<body><main id="app">
+<canvas id="world" aria-label="Top-down racetrack"></canvas><div class="shade"></div>
+<header class="top"><a class="mark" href="../" aria-label="Back to Vyra Arcade" title="Back to arcade"><img src="../mark.svg" alt=""> VYRA<span> / </span>ARCADE</a><span class="online"><i></i> NIGHT SERIES</span><button id="settings" class="square" aria-label="Settings">⚙</button></header>
+<section id="menu" class="menu">
+<div class="hero"><span class="tag"><b></b> SEASON 01 <em>//</em> AFTER HOURS</span>
+<h1>APEX<span>AFTER DARK</span></h1><p class="lede">Brake late. Hit the apex. Boost out.</p>
+<div class="modes" aria-label="Game mode"><button id="raceMode" aria-pressed="true">Grand Prix</button><button id="trialMode" aria-pressed="false">Time Trial</button></div>
+<div class="action"><button id="start" class="primary">START RACE <span>↗</span></button><button id="guide" class="quiet">How to drive</button></div>
+<div id="modeInfo" class="subtle"></div></div>
+<div class="lineup"><div class="section-title"><span>SELECT CIRCUIT</span><span id="unlockCount"></span></div><div id="tracks"></div></div>
+</section>
+<section id="hud" hidden aria-label="Race telemetry">
+<div class="rack"><div><small id="positionLabel">POSITION</small><strong id="position">6/6</strong></div><div><small>LAP</small><strong id="lap">1/2</strong></div><div><small>TIME</small><strong id="timer">0:00.0</strong></div><button id="pause" class="square" aria-label="Pause race">Ⅱ</button></div>
+<div class="machine"><div id="speed">000</div><small>KM/H</small><div class="meter" role="meter" aria-label="Boost" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="charge"></i></div><small id="boostLabel">BOOST</small></div>
+<canvas id="map" width="172" height="116" aria-label="Circuit minimap"></canvas>
+<div id="signal" aria-live="polite"></div><div id="tip"></div>
+<div id="touch" aria-label="Touch driving controls"><div><button data-hold="left" aria-label="Steer left">◀</button><button data-hold="right" aria-label="Steer right">▶</button></div><div><button data-hold="brake" aria-label="Brake">BRAKE</button><button data-hold="boost" aria-label="Boost">⚡</button><button data-hold="gas" aria-label="Accelerate">GAS</button></div></div>
+</section>
+<dialog id="modal" aria-labelledby="dialogTitle"><div id="dialogBody"></div></dialog>
+<footer class="foot"><span>01 / UNDER THE LIGHTS</span><span>KEYBOARD + TOUCH</span></footer>
+</main></body></html>

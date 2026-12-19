@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1018">
+  <meta name="description" content="Shift and merge numbered tiles in Signal Shift, a free Vyra Arcade logic puzzle.">
+  <title>Signal Shift | Vyra Arcade</title>
+  <link rel="icon" href="../../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./engine.js"></script>
+  <script defer src="./game.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <a href="../../" class="back"><span aria-hidden="true">←</span> Arcade</a>
+      <span class="brand">VYRA <span>/</span> ARCADE</span>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <p class="kicker"><span></span> LOGIC PUZZLE</p>
+        <h1 id="title">Signal <em>Shift</em></h1>
+        <p class="lede">Slide the grid. Match equal numbers to merge them. Reach <strong>2048</strong> to complete the signal.</p>
+        <div class="guide" id="controls-hint">
+          <p><strong>Keyboard:</strong> Arrow keys or WASD</p>
+          <p><strong>Touch:</strong> Swipe on the grid or use the arrows</p>
+        </div>
+      </section>
+      <section class="cabinet" aria-label="Signal Shift game">
+        <div class="dash">
+          <div class="stat"><small>Score</small><strong id="score">0</strong></div>
+          <div class="stat best"><small>Best</small><strong id="best">0</strong></div>
+          <button type="button" class="new" id="restart">New game</button>
+        </div>
+        <div class="grid" id="grid" role="group" tabindex="0" aria-label="4 by 4 puzzle board" aria-describedby="controls-hint"></div>
+        <p id="status" class="status">Merge matching tiles to make 2048.</p>
+        <p id="announcement" class="sr-only" role="status"></p>
+        <div class="controls" role="group" aria-label="Move tiles">
+          <button type="button" data-direction="left" aria-label="Move left">←</button>
+          <button type="button" data-direction="up" aria-label="Move up">↑</button>
+          <button type="button" data-direction="down" aria-label="Move down">↓</button>
+          <button type="button" data-direction="right" aria-label="Move right">→</button>
+        </div>
+        <noscript><p>Enable JavaScript to play Signal Shift.</p></noscript>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

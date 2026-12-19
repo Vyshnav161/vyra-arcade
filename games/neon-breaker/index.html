@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1020">
+<meta name="description" content="Ricochet through three neon brick formations in a free browser arcade game.">
+<title>Neon Breaker | Vyra Arcade</title>
+<link rel="icon" href="../../mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="game.js"></script>
+</head>
+<body>
+<header><a href="../../">← <span>VYRA ARCADE</span></a><span>02 <i>/</i> BRICK BREAKER</span></header>
+<main>
+<section class="intro">
+  <p class="kicker"><i></i> SINGLE PLAYER / 3 STAGES</p>
+  <h1>NEON <em>BREAKER</em></h1>
+  <p>Read the angle. Clear the grid.</p>
+</section>
+<section class="cabinet" aria-label="Neon Breaker game">
+  <div class="scoreboard" aria-label="Scoreboard">
+    <div><span>SCORE</span><strong id="score">00000</strong></div>
+    <div><span>BEST</span><strong id="best">00000</strong></div>
+    <div><span>STAGE</span><strong id="stage">1/3</strong></div>
+    <div><span>LIVES</span><strong id="lives">3</strong></div>
+  </div>
+  <div class="screen">
+    <canvas id="board" width="520" height="430" aria-label="Brick breaker playfield">This game needs a browser that supports Canvas.</canvas>
+    <div id="overlay" class="overlay">
+      <div class="prompt">
+        <p class="kicker" id="overline">READY TO PLAY</p>
+        <h2 id="message" aria-live="polite">Break the grid.</h2>
+        <p id="detail">Clear all three stages with three lives. Bright, marked bricks take two hits.</p>
+      </div>
+    </div>
+  </div>
+  <div class="commands">
+    <button id="action" class="primary">Start &amp; launch</button>
+    <button id="pause" aria-keyshortcuts="Escape P" disabled>Pause</button>
+    <button id="reset" disabled>Restart</button>
+  </div>
+</section>
+<p class="help"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to move · <kbd>Space</kbd> to launch · <kbd>P</kbd> to pause</p>
+<p class="help touch">On touchscreens, drag on the playfield to move the paddle.</p>
+</main>
+</body>
+</html>

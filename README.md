@@ -1,41 +1,19 @@
-# Apex After Dark
+# Vyra Arcade
 
-A top-down arcade racer by Vyra Arcade. Three original night circuits, three car specs, five AI rivals in Grand Prix, and one-lap Time Trials with bronze, silver and gold targets. Earn a medal in either mode to unlock the next circuit. Settings, personal bests and unlocks are stored locally per browser; there is no account or online leaderboard.
+Play at [vyshnav161.github.io/apex-after-dark](https://vyshnav161.github.io/apex-after-dark/). This repository is the arcade only; the portfolio is maintained separately.
 
-## Play locally
-
-Open `index.html` in a desktop browser, or serve the folder over HTTP (recommended for reliable local records):
-
-```sh
-python3 -m http.server 8000
-```
-
-Then visit http://localhost:8000/. No npm install, build command, server logic, APIs, CDNs or third-party assets are needed.
-
-| Action | Keyboard | Touch |
+| Game | What to play | Controls |
 | --- | --- | --- |
-| Accelerate | W or Up | GAS |
-| Brake | S or Down | BRAKE |
-| Steer across track | A/D or Left/Right | Left/Right |
-| Boost | Space while accelerating | ⚡ while holding GAS |
-| Pause | Esc or P | Pause button |
+| [Apex After Dark](race/) | Race five rivals or set lap times across three neon circuits. | WASD / arrows, Space to boost, Esc or P to pause; on-screen controls on touch. |
+| [Neon Breaker](games/neon-breaker/) | Bounce a ball through waves of neon bricks. | Keyboard or touch. |
+| [Signal Shift](games/signal-shift/) | Slide, merge and build a 2048 tile. | Arrows, swipe or on-screen controls. |
 
-The car follows the route; you choose the line. Brake before tight corners, collect glowing cells, and boost on straights. Use Settings to change assist, rival difficulty, sound, or car spec.
+Records are local to the browser. The original racer uses the same save key and origin, so previous medals, settings and best times still work from the new racer URL.
 
-## Deploy to GitHub Pages
+## Run locally
 
-1. Extract the archive. Create a GitHub repository named `apex-after-dark` and upload the **contents** of the extracted folder to its root, including `index.html`. You can also add them via Git.
-2. In the repository, open **Settings → Pages → Build and deployment**. Set **Source** to **Deploy from a branch**, then select **main** and **/(root)** and save.
-3. Once the Pages deployment completes, choose **Visit site** in the Pages settings. The default URL is `https://YOUR-USERNAME.github.io/apex-after-dark/`.
+Serve the repository root with `python3 -m http.server 8000` and open http://localhost:8000/. The arcade is static: no installs, build step, backend or accounts.
 
-Keep the relative asset paths unchanged if you host it in a subfolder. GitHub Free supports Pages for public repositories; check [GitHub’s publishing documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) for plan and repository eligibility.
+Run `node --test tests/*.test.cjs` (Node 18+) for deterministic racer and puzzle tests. `index.html` and `arcade.css` are the library; `race/` contains the original racer entry point, with its engine, renderer and styles at the root. New games have their own folders under `games/`.
 
-## Source and tests
-
-- `index.html`, `style.css`: menu, garage, race HUD and responsive controls.
-- `engine.js`: sampled tracks, fixed-step physics, rivals, medal targets, and record handling.
-- `game.js`: rendering, synthesized audio, keyboard/touch input, and local storage.
-- `tests/engine.test.cjs`: deterministic course and gameplay checks; run `node --test tests/engine.test.cjs` (Node 18+).
-
-Canvas artwork and racing audio are generated in code. The circuit names, cars, track layouts, and game assets are fictional.
-
+GitHub Pages serves the root of the `main` branch. Keep relative links intact when adding games so the arcade works under the `/apex-after-dark/` project path.
