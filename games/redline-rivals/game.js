@@ -26,12 +26,19 @@ function gearbox(v){
  const gear=v<1?0:Math.min(6,1+Math.floor(v/13));
  return {gear,rpm:gear?Math.min(1,(v-(gear-1)*13)/19+.27):.17};
 }
+// The original arcade backing stays quieter than the engine and impact cues.
+const melody=[110,220,261.63,220,98,196,246.94,196,87.31,174.61,220,174.61,98,196,293.66,196];
+let lastNote=-1;
 function sounds(){
  if(!audio||!motor||!engineGain)return;
  const t=audio.currentTime,{rpm}=gearbox(run?.v||0);
  motor.frequency.setTargetAtTime(37+rpm*116,t,.065);
  engineGain.gain.setTargetAtTime(mode==='drive'&&soundOn?.055:0,t,.09);
  filter.frequency.setTargetAtTime(100+rpm*380,t,.10);
+ if(mode==='drive'&&soundOn){
+  const beat=Math.floor(run.time/.24);
+  if(beat!==lastNote){tone(melody[beat%melody.length],.19,'triangle',.014);lastNote=beat;}
+ }else lastNote=-1;
 }
 function paintFace(node,id){
  node.style.setProperty('--face',(id%4)*100/3+'% '+Math.floor(id/4)*50+'%');
@@ -101,9 +108,11 @@ function hud(force){
   $('enemyhealth').style.width=r.health+'%';
   const side=r.x<run.x?'LEFT':'RIGHT';
   const danger=r.attack&&!r.attack.resolved&&r.attack.t<=r.attack.wind+.095;
-  const ready=!run.cool&&!run.recover&&!r.hit&&Object.keys(E.moves).some(m=>E.inRange(run,r,m));
+  const normal=r.z<run.z-.5?'backhand':'punch';
+  const cue=E.inRange(run,r,normal)?'HIT ':E.inRange(run,r,'kick')?'KICK ':E.inRange(run,r,'backhand')?'BACK ':'';
+  const ready=mode==='drive'&&!run.cool&&!run.recover&&!r.hit&&cue;
   $('opponent').dataset.alert=danger?'danger':ready?'ready':'';
-  $('threat').textContent=danger?side+' · '+r.attack.kind:r.stun?'Staggered':ready?'HIT '+side:side+' · '+Math.abs(Math.round(r.z-run.z))+' M';
+  $('threat').textContent=danger?side+' · '+r.attack.kind:r.stun?'Staggered':ready?cue+side:side+' · '+Math.abs(Math.round(r.z-run.z))+' M';
  }
  const message=force??(run.noteTime?run.note:'');
  if($('notice').textContent!==message)$('notice').textContent=message;

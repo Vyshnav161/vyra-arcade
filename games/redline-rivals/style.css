@@ -21,7 +21,7 @@ footer{min-height:40px;color:#9697a3;font-size:10px}
 canvas{display:block;width:100%;height:100%}
 #menu{position:absolute;inset:0;overflow:auto;display:grid;align-items:center;padding:24px 5%;background:linear-gradient(90deg,#090911f7 0%,#0c0b14df 28%,#0c0a1355 52%,transparent 75%),linear-gradient(0deg,#0808119e,transparent 28%)}
 .card{width:clamp(330px,40vw,495px);max-width:100%}
-h1{margin:0 0 .34em -.022em;width:fit-content;transform:skew(-11deg);transform-origin:40% 65%;font:1000 min(9.6vw,14svh,119px)/.8 system-ui,sans-serif;letter-spacing:-.078em;text-shadow:.035em .04em #160e19,0 .055em 0 #ff9e584d;-webkit-text-stroke:.015em}
+h1{margin:0 0 .34em -.022em;width:fit-content;transform:skew(-11deg);transform-origin:40% 65%;font:1000 min(9.6vw,14svh,119px)/.8 system-ui,sans-serif;letter-spacing:-.037em;text-shadow:.035em .04em #160e19,0 .055em 0 #ff9e584d;-webkit-text-stroke:.006em}
 h1 em{color:#ff4d2d;font-style:normal}
 h1 i,.primary span{display:inline-block;color:var(--accent)}
 h1 i{margin-left:.14em;width:.76em;height:.72em;background:repeating-linear-gradient(90deg,currentColor 0 .14em,transparent .14em .23em);mask-image:linear-gradient(90deg,black 0%,transparent 97%)}
@@ -52,7 +52,7 @@ h1 i{margin-left:.14em;width:.76em;height:.72em;background:repeating-linear-grad
 .hud-top .profile{display:flex;gap:12px;align-items:center;padding:6px 14px 6px 6px;min-width:196px;border-left:3px solid var(--paint)}
 .profile>div{flex:1}
 .profile .face{width:54px;border-radius:2px}
-.profile strong,#place,#speed{font:italic 1000 19px/1 system-ui,sans-serif;letter-spacing:-.04em}
+.profile strong,#place,#speed{font:italic 1000 19px/1 system-ui,sans-serif;letter-spacing:-.018em}
 .hud-top #opponent{margin-left:auto;flex-direction:row-reverse;text-align:right;padding:6px 6px 6px 14px;border-left:none;border-right:3px solid var(--paint)}
 .bar{height:6px;margin:5px 0;background:#403d49;transform:skewX(-15deg);overflow:hidden}
 .bar i{display:block;width:100%;height:100%;background:var(--paint)}
@@ -104,8 +104,8 @@ dialog button:first-of-type{background:var(--accent)}
  .hud-top{inset:9px 9px auto}
  .hud-top .profile,.hud-top #opponent{padding:4px 6px;gap:6px;min-width:min(37vw,160px)}
  .hud-top .face{width:39px}
- .profile small{font-size:8px}
- .profile strong{font-size:14px}
+ .profile small{font-size:8px;white-space:nowrap}
+ .profile strong{font-size:14px;white-space:nowrap}
  .profile .bar{height:4px;margin:3px 0}
  .hud-top .progress{top:57px;padding:4px 8px;font-size:9px;min-width:40%}
  .progress .bar{margin:4px 0 0;height:3px}
@@ -151,10 +151,16 @@ dialog button:first-of-type{background:var(--accent)}
  .hud-top{inset:6px 9px auto}
  .hud-top .profile,.hud-top #opponent{min-width:145px;padding:3px 6px;gap:7px}
  .hud-top .face{width:36px}
- .profile strong{font-size:14px}
+ .profile strong{font-size:14px;white-space:nowrap}
  .profile small{font-size:9px}
  .profile .bar{height:4px;margin:3px 0}
  .hud-top .progress{top:0;min-width:23%;font-size:9px}
  .hud-bottom{bottom:89px}
  .notice{top:17%;font-size:14px}
+}
+@media(max-width:355px){
+ .hud-top .profile,.hud-top #opponent{gap:4px;min-width:42%;padding:4px}
+ .profile strong{font-size:12px}
+ .hud-top .face{width:33px}
+ .profile small{font-size:7px}
 }
