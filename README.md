@@ -1,6 +1,6 @@
 # Vyra Arcade
 
-Play at [vyshnav161.github.io/apex-after-dark](https://vyshnav161.github.io/apex-after-dark/). This repository is the arcade only; the portfolio is maintained separately.
+Play at [vyshnav161.github.io/vyra-arcade](https://vyshnav161.github.io/vyra-arcade/). This repository is the arcade only; the portfolio is maintained separately.
 
 | Game | What to play | Controls |
 | --- | --- | --- |
