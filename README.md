@@ -25,4 +25,16 @@ Atlas uses native WebGL for its 3D meshes, depth-tested road, and follow camera.
 
 ### Redline Rivals
 
-Original retro motorcycle racer with three point-to-point courses and three bikes. Earn top-three finishes to unlock courses. Keyboard: W/S/A/D or arrows, Q/E for left/right strikes, Escape to pause. Mobile has multitouch controls. Standard gamepad: left stick, RT/LT, LB/RB, Menu to pause. Results stay in the browser. Sound is optional and generated locally.
+Race seven rivals on three point-to-point courses. Choose one of five riders and three bikes. Finish in the top three to unlock the next course. The browser saves your rider, bike, results and sound preference on this device.
+
+| Action | Keyboard | Touch | Standard gamepad |
+| --- | --- | --- | --- |
+| Accelerate and brake | W / S or ↑ / ↓ | GAS / BRAKE | RT / LT |
+| Steer | A / D or ← / → | ◀ / ▶ | Left stick |
+| Strike left or right | Q / E (hold Shift to kick) | L HIT / R HIT | LB / RB |
+| Punch, kick or backhand the nearest rival | Z / X / C | Side hit, KICK, BACK | X / Y / B |
+| Pause | Esc | Pause | Menu |
+
+Ride just behind another bike to pick up speed. Watch the rival portrait for incoming attacks. A kick takes longer to land but has extra reach. A backhand can catch someone you just passed. Hits connect when the arm or boot extends, so you can steer away or interrupt a wind-up. A knocked-down rider slides and remounts automatically.
+
+Riders use an articulated Canvas renderer and original portraits. The game runs without external scripts or game data. Test with `node --test tests/redline-rivals.test.cjs`.

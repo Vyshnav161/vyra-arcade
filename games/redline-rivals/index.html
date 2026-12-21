@@ -1,15 +1,66 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14121c"><meta name="description" content="Redline Rivals: retro motorcycle racing, traffic and close-quarters rivalry. An original Vyra Arcade game."><title>Redline Rivals · Vyra Arcade</title><link rel="icon" href="../../mark.svg"><link rel="stylesheet" href="style.css"><script defer src="engine.js"></script><script defer src="draw.js"></script><script defer src="game.js"></script></head>
-<body><main id="cabinet"><header><a href="../../">← VYRA / ARCADE</a><span>RR–05 <i></i></span><div><button id="sound" aria-pressed="false">Sound off</button><button id="pause" hidden>Pause</button></div></header>
-<div class="screen">
-<canvas id="world" aria-hidden="true"></canvas>
-<section id="menu" aria-labelledby="title"><div class="card">
-<p class="eyebrow">VYRA ARCADE / MOTORCYCLE CLUB</p><h1 id="title">REDLINE<br><em>RIVALS</em></h1><p class="tag">Ride fast. Fight for a podium.</p>
-<div class="picker"><div><label for="track">01 / COURSE</label><select id="track"></select><small id="trackinfo"></small></div><div><label for="bike">02 / BIKE</label><select id="bike"></select><small id="bikeinfo"></small></div></div>
-<div class="action"><button id="start" class="primary">Start race <span>↗</span></button><button id="help" class="secondary">Controls</button></div>
-<p class="hint">Finish in the top three to unlock the next course.</p></div></section>
-<section id="hud" hidden aria-label="Race instruments"><div class="hud-top"><div><small>POSITION</small><strong id="place">8 / 8</strong></div><div class="progress"><span id="course"></span><div><i id="trackbar"></i></div></div><div><small>TIME</small><strong id="clock">0:00</strong></div></div><strong id="notice" class="notice"></strong><div class="hud-bottom"><div><small>SPEED</small><strong><span id="speed">0</span> <small>KM/H</small></strong></div><div class="condition"><small>BIKE CONDITION</small><div><i id="health"></i></div></div></div></section>
-<div id="touch" hidden aria-label="Touch controls"><div><button data-hold="left" aria-label="Steer left">◀</button><button data-hold="right" aria-label="Steer right">▶</button><button data-attack="-1" aria-label="Strike left">L HIT</button><button data-attack="1" aria-label="Strike right">R HIT</button></div><div><button data-hold="brake" aria-label="Brake">BRAKE</button><button data-hold="gas" aria-label="Accelerate">GAS</button></div></div>
-<div class="scan" aria-hidden="true"></div></div>
-<footer><span>ORIGINAL VYRA ARCADE GAME</span><span>KEYBOARD · TOUCH · GAMEPAD</span></footer>
-<dialog id="dialog"><div id="dialog-body"></div></dialog>
-</main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0e14">
+<meta name="description" content="Choose a rider, dodge traffic and fight for the podium in Redline Rivals, an original Vyra Arcade motorcycle racer.">
+<title>Redline Rivals · Vyra Arcade</title>
+<link rel="icon" href="../../mark.svg">
+<link rel="preload" href="riders.webp" as="image">
+<link rel="preload" href="horizon.webp" as="image">
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="engine.js?v=2"></script><script defer src="rider.js?v=2"></script>
+<script defer src="draw.js?v=2"></script><script defer src="game.js?v=2"></script>
+</head>
+<body>
+<main id="cabinet">
+ <header>
+  <a href="../../" aria-label="Back to Vyra Arcade"><b>‹</b> VYRA <span>ARCADE</span></a>
+  <div><button id="sound" aria-pressed="false">Sound off</button><button id="pause" hidden>Pause</button></div>
+ </header>
+ <div class="screen">
+  <canvas id="world" aria-hidden="true"></canvas>
+  <section id="menu" aria-labelledby="title">
+   <div class="card">
+    <h1 id="title">REDLINE<br><em>RIVALS</em><i aria-hidden="true"></i></h1>
+    <div class="rider-picker">
+     <div class="label"><span>Choose rider</span><strong id="riderName" aria-live="polite"></strong></div>
+     <div id="roster" role="group" aria-label="Choose rider"></div>
+    </div>
+    <div class="picker">
+     <div><label for="track">Course</label><select id="track"></select><small id="trackinfo"></small></div>
+     <div><label for="bike">Bike</label><select id="bike"></select><small id="bikeinfo"></small></div>
+    </div>
+    <div class="action"><button id="start" class="primary">Start race <span aria-hidden="true">❯❯</span></button><button id="help">Controls</button></div>
+    <p class="hint">Finish in the top three to unlock the next course.</p>
+   </div>
+  </section>
+  <section id="hud" hidden aria-label="Race instruments">
+   <div class="hud-top">
+    <div class="profile" id="player">
+     <span class="face"></span><div><strong></strong><div class="bar"><i id="health"></i></div><small id="playerinfo"></small></div>
+    </div>
+    <div class="progress"><span id="course"></span><div class="bar"><i id="trackbar"></i></div></div>
+    <div class="profile" id="opponent" hidden>
+     <span class="face"></span><div><strong></strong><div class="bar"><i id="enemyhealth"></i></div><small id="threat"></small></div>
+    </div>
+   </div>
+   <strong id="notice" class="notice" role="status"></strong>
+   <div class="hud-bottom">
+    <div class="position"><small>Position</small><strong id="place">8 / 8</strong><span id="clock">0:00</span></div>
+    <div class="speedo"><small id="gear">N</small><strong id="speed">0</strong><small>KM/H</small><div class="bar"><i id="rpm"></i></div></div>
+   </div>
+  </section>
+  <div id="touch" hidden aria-label="Touch controls">
+   <div><button data-attack="-1" aria-label="Strike left">L HIT</button><button data-attack="1" aria-label="Strike right">R HIT</button>
+    <button data-hold="left" aria-label="Steer left">◀</button><button data-hold="right" aria-label="Steer right">▶</button></div>
+   <div><button data-move="backhand" aria-label="Backhand">BACK</button><button data-move="kick" aria-label="Kick">KICK</button>
+    <button data-hold="brake" aria-label="Brake">BRAKE</button><button data-hold="gas" aria-label="Accelerate">GAS</button></div>
+  </div>
+ </div>
+ <footer><span>REDLINE RIVALS</span><span>KEYBOARD &nbsp; / &nbsp; TOUCH &nbsp; / &nbsp; GAMEPAD</span></footer>
+ <dialog id="dialog"><div id="dialog-body"></div></dialog>
+</main>
+</body>
+</html>

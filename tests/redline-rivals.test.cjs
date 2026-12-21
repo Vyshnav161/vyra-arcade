@@ -11,11 +11,72 @@ test('bikes accelerate, steer and brake with bounded speed',()=>{
  for(let i=0;i<40;i++)E.step(s,{brake:true,steer:1},1/120);
  assert.ok(s.v<v&&s.x>0);
 });
-test('correct side matters, and a successful strike slows the rival',()=>{
- const s=E.create(), r=s.rivals[0];s.z=100;s.v=55;r.z=106;r.x=.38;r.v=50;
- assert.equal(E.strike(s,-1),false);s.cool=0;
- assert.equal(E.strike(s,1),true);assert.equal(s.strikes,1);assert.ok(r.stun>0);
- E.step(s,{gas:true},.05);assert.ok(r.v<50);assert.equal(E.strike(s,1),false);
+function duel(dx=.25,dz=1){
+ const s=E.create(),r=s.rivals[0];
+ s.rivals=[r];s.traffic=[];s.v=40;r.v=40;r.x=dx;r.z=dz;
+ return {s,r};
+}
+function ride(s,seconds,input={gas:true}){
+ for(let i=0;i<Math.round(seconds*120);i++)E.step(s,input,1/120);
+}
+test('portraits, numbers and playable profiles persist on each grid',()=>{
+ assert.equal(E.roster.length,5);
+ assert.equal(new Set(E.riders.map(r=>r.no)).size,12);
+ for(const rider of E.roster){
+  const s=E.create(0,1,rider.id);
+  assert.equal(s.no,rider.no);
+  assert.equal(new Set([s,...s.rivals].map(r=>r.id)).size,8);
+  assert.equal(s.rivals.length,7);
+ }
+});
+test('wrong side misses, contact waits for extension, slows the rival and lands only once',()=>{
+ const miss=duel();E.strike(miss.s,-1);ride(miss.s,.4);
+ assert.equal(miss.s.strikes,0);assert.equal(miss.r.health,100);
+ const {s,r}=duel();
+ assert.equal(E.strike(s,1),true);ride(s,.10);
+ assert.equal(s.strikes,0);assert.equal(r.health,100);
+ const v=r.v;ride(s,.05);
+ assert.equal(s.strikes,1);assert.ok(r.stun>0);assert.ok(r.v<v);
+ assert.equal(E.strike(s,1),false);
+ ride(s,.34);assert.equal(s.strikes,1);assert.equal(r.health,52);
+});
+test('a dodge during wind-up can avoid a kick',()=>{
+ const {s,r}=duel();
+ E.strike(s,1,'kick');ride(s,.16);r.x=.85;ride(s,.2);
+ assert.equal(s.strikes,0);assert.equal(r.health,100);
+});
+test('kicks reach farther and backhands cover the rear',()=>{
+ const {s,r}=duel(.39,1);
+ assert.equal(E.inRange(s,r,'punch'),false);
+ assert.equal(E.inRange(s,r,'kick'),true);
+ r.x=-.24;r.z=-3;
+ assert.equal(E.inRange(s,r,'punch'),false);
+ assert.equal(E.inRange(s,r,'backhand'),true);
+ E.step(s,{attack:-1},1/120);
+ assert.equal(s.attack.kind,'backhand');ride(s,.18);assert.equal(s.strikes,1);
+});
+test('rivals wind up before damage and can be interrupted',()=>{
+ for(const counter of [true,false]){
+  const {s,r}=duel(.25,.5);r.poke=0;
+  ride(s,.04);assert.ok(r.attack);assert.equal(s.health,100);
+  if(counter)E.strike(s,1,'punch');
+  ride(s,.4);
+  if(counter){assert.equal(s.health,100);assert.equal(r.attack,null);}
+  else {assert.ok(s.health<100);assert.ok(s.impact);}
+ }
+});
+test('a knockdown dismounts a rival, then they rejoin',()=>{
+ const {s,r}=duel();r.health=30;
+ E.strike(s,1,'kick');ride(s,.28);
+ assert.equal(s.knockdowns,1);assert.ok(r.recover);assert.equal(E.nearest(s),null);
+ ride(s,2.3);assert.equal(r.recover,0);assert.ok(r.v>0);
+});
+test('banking needs speed, braking lifts the torso, drafting helps acceleration',()=>{
+ const {s,r}=duel(.02,10);r.poke=5;
+ const isolated=E.create();isolated.rivals=[];isolated.v=s.v;
+ ride(s,.44);ride(isolated,.44);assert.ok(s.draft>.6&&s.v>isolated.v);
+ const t=s.tuck;ride(s,.4,{brake:true,steer:1});assert.ok(s.tuck<t&&s.bank>.3);
+ const idle=E.create();ride(idle,.4,{steer:1});assert.equal(idle.bank,0);
 });
 test('traffic hit reduces speed and a wipeout recovers',()=>{
  const s=E.create();s.rivals=[];s.z=240;s.v=50;s.health=30;
