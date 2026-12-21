@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290">
+<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#331e47"/><stop offset="1" stop-color="#ee845f"/></linearGradient><pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 3H4" stroke="#24152d" opacity=".15"/></pattern></defs>
+<path fill="url(#s)" d="M0 0h480v290H0z"/>
+<circle cx="365" cy="77" r="42" fill="#ffd399"/>
+<path fill="#754360" d="M0 140l42-44 23 23 35-37 28 42 37-31 51 53 26-30 32 32 38-39 31 24 42-30 45 36 50-24v175H0Z"/>
+<path fill="#704452" d="M0 168l64-33 45 21 46-13 40 23 51-8 48 17 66-28 41 22 79-18v139H0Z"/>
+<path fill="#c38976" d="M0 290h480L292 158h-34Z"/><path fill="#3d3040" d="M18 290h444L288 158h-25Z"/>
+<path fill="#f7ca8f" d="m275 174 1 2h-2l-.1-2zm-2 14 3 1 .2 4h-3zm-3 19h5v7h-6zm-5 31h9v13h-11zm-8 34h14l-2 18h-17Z"/>
+<g transform="translate(336 220) scale(.65)"><path fill="#231726" d="M-10 0v-27h20V0z"/><path fill="#6fe0cb" d="M-20-14l4-23 9-8h14l11 9 3 22-12 8H-9z"/><path fill="#14162c" d="M-8-58H8v17H-8z"/><path fill="#dcf8e7" d="M-8-53H8v4H-8z"/><path fill="#ff766c" d="M-13-20h26v4h-26z"/></g>
+<g transform="translate(224 270) scale(1.35)"><path fill="#241924" d="M-17 1h34v4h-34z"/><path fill="#1c1826" d="M-9 2v-28H9V2z"/><path fill="#ffd260" d="M-21-15l4-25 12-9H7l11 13 2 21-12 8H-9z"/><path fill="#242035" d="M-11-39l5-9h12l6 9-4 7H-9z"/><path fill="#ffd260" d="M-8-62H8v17H-8z"/><path fill="#fff3cf" d="M-8-57H8v5H-8z"/><path fill="#ff746a" d="M-15-20h30v4h-30z"/><path fill="#eed7ab" d="M-5-13h10v3H-5z"/></g>
+<path fill="url(#scan)" d="M0 0H480v290H0z"/>
+<path fill="#211729" opacity=".89" d="M17 78V18h226l-29 60z"/><text x="28" y="43" font-family="sans-serif" font-style="italic" font-weight="900" font-size="25" fill="#fff4dc">REDLINE</text><text x="29" y="68" font-family="sans-serif" font-style="italic" font-weight="900" font-size="25" fill="#ff9278">RIVALS</text>
+</svg>

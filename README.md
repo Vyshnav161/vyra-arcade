@@ -22,3 +22,7 @@ GitHub Pages serves the root of the `main` branch. Keep relative links intact wh
 Atlas route seeds can be reused by selecting the same mode and typing the seed, or by using `games/outrun-atlas/?seed=CODE`. The geometry is computed on demand from the seed and distance rather than read from a fixed track. Records are kept per mode in local storage.
 
 Atlas uses native WebGL for its 3D meshes, depth-tested road, and follow camera. A Canvas compatibility view is used when WebGL cannot start.
+
+### Redline Rivals
+
+Original retro motorcycle racer with three point-to-point courses and three bikes. Earn top-three finishes to unlock courses. Keyboard: W/S/A/D or arrows, Q/E for left/right strikes, Escape to pause. Mobile has multitouch controls. Standard gamepad: left stick, RT/LT, LB/RB, Menu to pause. Results stay in the browser. Sound is optional and generated locally.
