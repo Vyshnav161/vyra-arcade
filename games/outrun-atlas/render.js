@@ -44,25 +44,31 @@
       g.drawImage(L.vegetation,...L.atlas[p.asset],x-pw*.5,y-.96*ph,pw,ph);
     }
   }
-  function car(x,y,ww,color,van=false,tilt=0,player=false,boost=false){
-    if(x<-ww*1.3||x>w+ww*1.3||ww<2||y<0)return;
-    const u=ww/100;
-    g.save();g.translate(x,y);g.rotate(tilt);g.scale(u,u);
-    g.fillStyle='#0b101b98';g.beginPath();g.ellipse(0,0,53,9,0,0,Math.PI*2);g.fill();
-    polygon('#111422',[-47,-22,-36,-23,-34,2,-49,2]);polygon('#111422',[47,-22,36,-23,34,2,49,2]);
-    if(boost){
-      polygon('#f9a43fa0',[-31,-3,-13,-3,-23,16,-27,20]);polygon('#ffdac4',[-27,-2,-18,-2,-23,12]);
-      polygon('#f9a43fa0',[31,-3,13,-3,23,16,27,20]);polygon('#ffdac4',[27,-2,18,-2,23,12]);
+  function trafficCar(x,y,ww,color,van){
+    if(x< -ww||x>w+ww||ww<2||y<0)return;
+    g.save();g.translate(x,y);g.scale(ww/100,ww/100);
+    const roof=van?-86:-65;
+    g.fillStyle='#080d17aa';g.beginPath();g.ellipse(0,0,59,9,0,0,Math.PI*2);g.fill();
+    g.fillStyle='#111422';g.fillRect(-48,-19,13,20);g.fillRect(35,-19,13,20);
+    polygon(color,[-50,-12,-49,-41,-42,-44,-35,roof,-27,roof-2,29,roof-2,36,roof,43,-44,49,-39,49,-11,41,-5,-43,-5]);
+    polygon('#203043',[-33,roof+3,32,roof+3,38,-43,-38,-43]);
+    polygon('#95b0c161',[-32,roof+4,32,roof+4,34,roof+9,-33,roof+12]);
+    g.fillStyle='#141921';g.fillRect(-44,-16,88,11);g.fillRect(-48,-36,96,10);
+    g.fillStyle='#ff4935';g.fillRect(-47,-34,29,4);g.fillRect(18,-34,29,4);
+    g.fillStyle='#e7e2d5';g.fillRect(-10,-24,20,6);g.restore();
+  }
+  function playerCar(s,menu,x,y,ww){
+    const car=window.AtlasPreview.picture(s.car,L.rgb(A.cars[s.car].color),menu,s.braking);
+    const scale=ww/car.width,hh=scale*car.height;
+    g.save();g.translate(x,y);g.rotate(-s.lean*.125);
+    g.fillStyle='#090a11aa';g.beginPath();g.ellipse(-ww*.02,-hh*.11,ww*.51,hh*.14,0,0,2*Math.PI);g.fill();
+    g.drawImage(car,-ww/2,-hh,ww,hh);
+    if(s.boosting){
+      for(const side of [-1,1]){
+        const dx=ww*(s.car===2?.046:.263)*side;
+        polygon('#7cdaffcd',[dx-ww*.025,-hh*.07,dx+ww*.025,-hh*.07,dx,hh*.093]);
+      }
     }
-    const top=van?-73:-48, shoulder=van?-44:-28;
-    polygon(color,[-49,-10,-49,shoulder,-36,shoulder-4,-31,top,32,top,38,shoulder-5,50,shoulder,50,-10,44,-3,-43,-3]);
-    polygon('#12182c',[-30,top+4,30,top+4,36,shoulder-3,-36,shoulder-3]);
-    polygon('#95b0c166',[-27,top+7,28,top+7,32,top+13,-30,top+13]);
-    polygon('#2e233d',[-44,-20,44,-20,42,-5,-42,-5]);
-    polygon('#ff547e',[-43,-23,-23,-23,-23,-15,-42,-15]);polygon('#ff547e',[43,-23,23,-23,23,-15,42,-15]);
-    g.fillStyle='#ffcfdb';g.fillRect(-42,-22,15,2);g.fillRect(27,-22,15,2);
-    g.fillStyle=player?'#f3e8bf':'#c5c6cf';g.fillRect(-8,-16,16,5);
-    if(player){g.fillStyle='#221d30';g.fillRect(-49,-33,98,4);g.fillRect(-41,-32,5,8);g.fillRect(36,-32,5,8);}
     g.restore();
   }
   function gate(p,width,r){
@@ -139,10 +145,10 @@
       const objects=spriteMap.get(i);
       if(objects)for(const t of objects.sort((a,b)=>b.z-a.z)){
         const p=getPoint(i,t.z);
-        if(p)car(p.x+t.lane*width*2/3*p.f,p.y,(t.van?2.24:2.01)*p.f,colors[t.color],t.van);
+        if(p)trafficCar(p.x+t.lane*width*2/3*p.f,p.y,(t.van?2.24:2.01)*p.f,colors[t.color],t.van);
       }
     }
-    car(mid+input.steer*5,carY,menu?Math.min(w*.32,h*.44):carWidth,A.cars[s.car].color,false,-s.lean*.16,true,s.boosting);
+    playerCar(s,menu,mid+input.steer*5,carY,menu?Math.min(w*.426,h*.72):carWidth*1.16);
   }
   window.AtlasRenderer={render};
 })();

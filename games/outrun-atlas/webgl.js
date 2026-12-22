@@ -36,7 +36,7 @@
       vec3 b=texture2D(views,uv+vec2(0.,climate.y*.2)).rgb;
       return mix(a,b,climate.z);
     }`;
-  let sky,mesh;
+  let sky,mesh,car;
   try{
     sky=shader(
       'attribute vec2 p;varying mediump vec2 st;void main(){st=p*.5+.5;gl_Position=vec4(p,0.,1.);}',
@@ -107,9 +107,6 @@
           c*=leaf.rgb;
         }else if(material>4.5 && material<5.5){
           alpha=(1.-smoothstep(.42,1.,length(uv)))*.72;
-        }else if(material>5.5 && material<7.5){
-          vec3 shine=viewAt(uv);
-          c=material>6.5?mix(c,shine,.53):c+shine*.16;
         }else if(material>7.5){
           c*=.96+(texture2D(grain,uv/12.).r-.5)*.34;
         }
@@ -126,6 +123,103 @@
         }
         gl_FragColor=vec4(mix(c,fog,haze),alpha);
       }`,'p rgb tex','views climate eye rot pitch proj pan fog plants grain wet lane');
+    car=shader(
+      `attribute vec3 position,normal;
+      attribute vec4 surface,hub;
+      uniform vec3 eye,origin;
+      uniform vec2 rot,pitch,proj,pan,orientation,spin,steering;
+      uniform vec4 suspension;
+      uniform float flare;
+      varying mediump vec3 norm,toEye;
+      varying mediump vec4 layer;
+      varying mediump float dist;
+      vec2 turn(vec2 a,vec2 t){return vec2(a.x*t.x+a.y*t.y,a.y*t.x-a.x*t.y);}
+      void main(){
+        vec3 p=position,n=normal;
+        if(hub.w>.5){
+          p-=hub.xyz;
+          if(hub.w<1.5){
+            p.yz=turn(p.yz,spin);
+            n.yz=turn(n.yz,spin);
+          }
+          if(hub.z>0.){
+            p.xz=turn(p.xz,steering);n.xz=turn(n.xz,steering);
+          }
+          p+=hub.xyz;
+        }else{
+          p.y+=suspension.w+p.x*suspension.x+p.z*suspension.y;
+          n.xz-=n.y*suspension.xy;
+        }
+        if(surface.w>6.5 && surface.w<7.5)p.z+=flare*max(0.,-p.z-2.3);
+        p.y+=p.z*suspension.z;
+        n.z-=n.y*suspension.z;
+        p.xz=turn(p.xz,orientation);n.xz=turn(n.xz,orientation);
+        vec3 q=p+origin-eye;
+        norm=n;toEye=-q;layer=surface;
+        vec2 flatPos=turn(q.xz,vec2(rot.x,-rot.y));
+        vec2 yz=turn(vec2(q.y,flatPos.y),pitch);
+        dist=yz.y;
+        gl_Position=vec4(vec2(flatPos.x,yz.x)*proj+pan*dist,dist*1.0006-.6401,dist);
+      }`,
+      atmosphere+`
+      varying mediump vec3 norm,toEye;
+      varying mediump vec4 layer;
+      varying mediump float dist;
+      uniform vec3 paint,light,fog;
+      uniform vec4 signals;
+      uniform float bearing;
+      // Sample the same distant environment as the road, with a ground
+      // hemisphere and a sharper grazing reflection for glass and clearcoat.
+      vec3 environment(vec3 r){
+        float a=.43*r.x+.31*r.z+bearing;
+        vec2 uv=vec2(.5+.483*sin(3.14*a),.94-r.y*1.22);
+        vec3 sky=viewAt(uv);
+        float h=smoothstep(-.12,.09,r.y);
+        vec3 ground=mix(vec3(.057,.063,.083),fog*.33,smoothstep(-.65,.02,r.y));
+        return mix(ground,sky,h);
+      }
+      void main(){
+        vec3 v=normalize(toEye),n=normalize(norm);
+        if(dot(n,v)<0.)n=-n;
+        vec3 r=reflect(-v,n);
+        vec3 sun=normalize(vec3(-.63,.73,-.32));
+        vec3 env=environment(r);
+        float sky=.5+.5*n.y;
+        float diffuse=max(0.,dot(n,sun));
+        float fresnel=pow(1.-clamp(dot(v,n),0.,1.),4.);
+        float gloss=max(0.,dot(r,sun));
+        float spec=pow(gloss,95.);
+        float material=layer.w;
+        vec3 c=layer.rgb;
+        if(material<.5){
+          c*=.57+.42*sky+.29*diffuse;
+          c+=env*(.055+.102*fresnel);
+        }else if(material<1.5){
+          vec3 hue=paint*paint*.57+paint*.43;
+          float intensity=.22+.48*sky+.35*diffuse;
+          vec3 pigment=hue*layer.rgb*intensity*mix(vec3(1.),light,.69);
+          float shine=.11+signals.z*.095+.37*fresnel;
+          vec3 rim=light*(.13*pow(gloss,9.)+.79*spec);
+          float flank=smoothstep(-.16,.12,r.y);
+          c=pigment*(.76+.22*flank)+env*shine+rim;
+          c+=env*hue*(.17+.12*pow(gloss,4.));
+        }else if(material<2.5){
+          c=c*.6+env*(.31+.52*fresnel)+spec*light*.78;
+        }else if(material<3.5){
+          c*=.57+.32*diffuse+.25*sky;
+        }else if(material<4.5){
+          c*=.3+.22*diffuse+env*.79;
+          c+=light*spec*.51;
+        }else if(material<5.5){
+          c+=vec3(.12,.16,.108)*(.46+signals.x*2.6);
+        }else if(material<6.5){
+          c=mix(c,vec3(1.,.244,.115),signals.x);
+        }else if(material<7.5){
+          if(signals.y<.5)discard;
+          c=mix(c,vec3(.83,.95,1.),abs(n.z));
+        }
+        gl_FragColor=vec4(mix(c,fog,smoothstep(35.,710.-signals.z*160.,dist)),1.);
+      }`,'position normal surface hub','views climate eye rot pitch proj pan fog origin orientation spin steering suspension paint light signals bearing flare');
   }catch(e){
     console.warn('3D renderer unavailable',e);app.dataset.graphics='compatibility';return;
   }
@@ -300,6 +394,42 @@
       return between(rows[index],rows[index+1],t-index);
     }};
   }
+  // Static vertex and element buffers are shared by traffic of the same type.
+  const meshes=new Map();
+  function getCar(model,lod){
+    const key=model*3+lod;
+    if(!meshes.has(key)){
+      const {vertices,indices,radius}=window.AtlasCars.build(model,lod);
+      const v=gl.createBuffer(),i=gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
+      meshes.set(key,{v,i,count:indices.length,radius});
+    }
+    return meshes.get(key);
+  }
+  function drawVehicle(vehicle,s,menu,rain){
+    const {pose,model,color,player}=vehicle;
+    const obj=getCar(model,player?0:pose.z<44?1:2);
+    gl.bindBuffer(gl.ARRAY_BUFFER,obj.v);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,obj.i);
+    for(const [loc,n,start] of [[car.position,3,0],[car.normal,3,3],[car.surface,4,6],[car.hub,4,10]]){
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc,n,gl.FLOAT,false,window.AtlasCars.stride*4,start*4);
+    }
+    const wheel=-vehicle.travel/obj.radius,steer=player?s.heading*.86:0;
+    const nod=player?clamp(s.accel*.00155,-.026,.021):0;
+    const roll=player?clamp(s.lean*.093,-.038,.038):0;
+    const bounce=player&&!menu?(s.offroad?.013:s.mode==='rally'?.008:.002)*Math.sin(s.z*1.21)*Math.min(1,s.v/20):0;
+    gl.uniform3fv(car.paint,color);
+    gl.uniform3f(car.origin,pose.x,pose.y,pose.z);
+    gl.uniform2f(car.orientation,Math.cos(pose.yaw),Math.sin(pose.yaw));
+    gl.uniform2f(car.spin,Math.cos(wheel),Math.sin(wheel));
+    gl.uniform2f(car.steering,Math.cos(steer),Math.sin(steer));
+    gl.uniform4f(car.suspension,roll,nod,pose.grade,bounce);
+    gl.uniform4f(car.signals,player&&s.braking?1:0,player&&s.boosting?1:0,rain,0);
+    gl.uniform1f(car.flare,Math.sin(s.time*87)*.27);
+    gl.drawElements(gl.TRIANGLES,obj.count,gl.UNSIGNED_SHORT,0);
+  }
   const trafficPaint=['#cb4f31','#4883b2','#c6cad1','#708865','#665781','#f5efe4'];
   function render(s,input,menu=false){
     if(!scene.isConnected){fallback.render(s,input,menu);return;}
@@ -329,11 +459,11 @@
     };
     at=0;
     for(let j=0;j<rows.length-1;j++)roadSection(rows[j],rows[j+1],width,s.mode==='rally');
-    const vehicles=[{pose:player,color:rgb(A.cars[s.car].color),van:false,player:true}];
+    const vehicles=[{pose:player,color:rgb(A.cars[s.car].color),model:s.car,travel:s.z,player:true}];
     if(!menu)for(const t of s.traffic){
       const pos=route.sample(t.z);
       if(!pos||t.z<s.z-3.25||t.z>s.z+520)continue;
-      vehicles.push({pose:locate(pos,t.lane*width*2/3),color:rgb(trafficPaint[t.color]),van:t.van,player:false});
+      vehicles.push({pose:locate(pos,t.lane*width*2/3),color:rgb(trafficPaint[t.color]),model:t.van?4:3,travel:t.z,player:false});
     }
     const shadowStart=at/9;
     for(let j=1;j<13;j++)plants(rows[j],width,true);
@@ -347,8 +477,6 @@
       const gate=route.sample(s.nextGate);
       if(gate)checkpoint(gate,width);
     }
-    const draw={quad,tri};
-    for(const v of vehicles)window.AtlasVehicle(draw,v.pose,v.color,v.van,v.player,s,light);
     gl.disable(gl.DEPTH_TEST);
     exposure(sky);
     gl.bindBuffer(gl.ARRAY_BUFFER,skyBuffer);
@@ -377,6 +505,15 @@
     gl.drawArrays(gl.TRIANGLES,shadowStart,shadowEnd-shadowStart);
     gl.depthMask(true);gl.disable(gl.BLEND);
     gl.drawArrays(gl.TRIANGLES,shadowEnd,at/9-shadowEnd);
+    for(const loc of [mesh.p,mesh.rgb,mesh.tex])gl.disableVertexAttribArray(loc);
+    exposure(car);
+    gl.uniform3fv(car.eye,eye);gl.uniform3fv(car.light,light);
+    gl.uniform2f(car.pitch,Math.cos(pitch),Math.sin(pitch));
+    gl.uniform2f(car.rot,Math.cos(yaw),Math.sin(yaw));
+    gl.uniform2f(car.proj,vx,vy);gl.uniform2f(car.pan,pan,vertical);
+    gl.uniform1f(car.bearing,Math.sin(s.bearing||0)*.22);
+    for(const v of vehicles)drawVehicle(v,s,menu,weather.rain);
+    for(const loc of [car.position,car.normal,car.surface,car.hub])gl.disableVertexAttribArray(loc);
   }
   window.AtlasRenderer={render};
 })();
