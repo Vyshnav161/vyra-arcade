@@ -20,7 +20,7 @@
   const keys=new Set(), held=new Map(), zero={steer:0};
   const codes={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'boost',ShiftLeft:'boost',ShiftRight:'boost'};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let audio=null, gain=null, filter=null, eng=null;
+  let audio=null,gain=null,filter=null,eng=null,harmonic=null;
   function initSound(){
     if(!o.sound)return;
     try{
@@ -30,17 +30,21 @@
         audio=new Ctx();gain=audio.createGain();gain.gain.value=0;
         filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=180;
         eng=audio.createOscillator();eng.type='sawtooth';eng.frequency.value=34;
-        eng.connect(filter);filter.connect(gain);gain.connect(audio.destination);eng.start();
+        harmonic=audio.createOscillator();harmonic.type='triangle';
+        eng.connect(filter);harmonic.connect(filter);filter.connect(gain);
+        gain.connect(audio.destination);eng.start();harmonic.start();
       }
       if(audio.state==='suspended')audio.resume().catch(()=>{});
     }catch{}
   }
   function audioFrame(active){
     if(!audio||!eng||!filter||!gain)return;
-    const v=run?.v||0, t=audio.currentTime;
-    eng.frequency.setTargetAtTime(32+v*1.36,t,.08);
-    filter.frequency.setTargetAtTime(123+v*5,t,.12);
-    gain.gain.setTargetAtTime(active && o.sound ? .036 : 0,t,.07);
+    const rpm=run?.rpm||900,t=audio.currentTime;
+    const load=run?.boosting?1:run?.accel>0?.74:.32;
+    eng.frequency.setTargetAtTime(rpm/40,t,.044);
+    harmonic.frequency.setTargetAtTime(rpm/19.94,t,.05);
+    filter.frequency.setTargetAtTime(100+rpm*(.031+.057*load),t,.1);
+    gain.gain.setTargetAtTime(active && o.sound ? .012+load*.015 : 0,t,.07);
   }
   function soundUI(){
     $('sound').textContent=o.sound?'SOUND ON':'SOUND OFF';
@@ -51,6 +55,7 @@
     document.querySelectorAll('[data-car]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.car===o.car)));
     const b=o.records[o.mode];
     $('best').textContent=b&&Number.isFinite(b.score)&&Number.isFinite(b.km)?'BEST  '+b.score.toLocaleString()+' PTS  ·  '+b.km.toFixed(2)+' KM':'BEST  ·  NO RUN RECORDED';
+    previewLabel();
     menuDemo.mode=o.mode;menuDemo.car=o.car;
     soundUI();
   }
@@ -63,9 +68,12 @@
   document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{o.mode=b.dataset.mode;save();updateSetup();}));
   $('sound').addEventListener('click',()=>{o.sound=!o.sound;save();soundUI();initSound();audioFrame(state==='drive');});
   $('reroll').addEventListener('click',()=>{routeInput.value=newSeed();resetDemo();});
+  function previewLabel(){
+    $('previewLocation').textContent=A.regions[A.regionIndex(menuDemo.seed,0)].name;
+  }
   function resetDemo(){
-    prevSeed=routeInput.value;
-    menuDemo=A.create(A.seedOf(prevSeed.toUpperCase()),o.mode,o.car);menuShift=0;
+    prevSeed=routeInput.value.trim().replace(/[^a-zA-Z0-9 _-]/g,'');
+    menuDemo=A.create(A.seedOf(prevSeed.toUpperCase()),o.mode,o.car);menuShift=0;previewLabel();
   }
   routeInput.addEventListener('input',resetDemo);
   function release(){
@@ -121,12 +129,14 @@
     if(!run)return;
     const r=A.regions[A.regionIndex(run.seed,run.z)];
     $('modeLabel').textContent=A.modes[run.mode].name.toUpperCase();
-    $('region').textContent=r.name;$('surface').textContent=r.surface.toUpperCase()+' ROAD';
+    $('region').textContent=r.name;$('surface').textContent=(run.offroad?'SHOULDER':(run.mode==='rally'?'GRAVEL':'ASPHALT')+' · '+r.surface.toUpperCase());
     $('distance').textContent=(run.z/1000).toFixed(2);
     $('score').textContent=Math.floor(run.points);
     $('goalLabel').textContent=A.modes[run.mode].timed?'TIME LEFT':'NEXT GATE';
     $('goal').textContent=A.modes[run.mode].timed?Math.ceil(run.remaining)+' s':Math.ceil(Math.max(0,run.nextGate-run.z))+' m';
     $('speed').textContent=pad(Math.round(run.v*3.6),3);
+    $('gear').textContent=run.v<.4?'N':'D'+run.gear;
+    $('rpm').value=run.rpm;
     $('health').value=run.health;$('boost').value=run.nitro;
     const n=override ?? (run.noticeTime>0?run.notice:'');
     if($('notice').textContent!==n)$('notice').textContent=n;
@@ -139,7 +149,8 @@
     const p=document.createElement('p');p.textContent=body;modal.append(p);
     if(title==='How to drive'){
       const ul=document.createElement('ul');for(const x of [
-        'Accelerate with W or ↑; brake with S or ↓.',
+        'Accelerate with W or ↑ and brake with S or ↓. The car shifts automatically.',
+        'Brake earlier on descents, gravel and wet or snowy roads. Watch the yellow chevrons for tight bends.',
         'Steer with A/D or ←/→. Hold Space or Shift for boost.',
         'On a phone, hold ACCEL and steer with the other thumb.',
         'Pass close without touching traffic for a combo. Checkpoints restore condition and boost, or add time in Rally.',
@@ -192,12 +203,46 @@
   window.addEventListener('keyup',e=>{if(codes[e.code])keys.delete(codes[e.code]);});
   window.addEventListener('blur',()=>{release();if(state==='drive'||state==='count')pause();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){release();pause();}});
+  const overlay=$('weather'),ctx=overlay.getContext('2d');
+  let painted=false;
+  function effects(s){
+    const weather=A.climate(s.seed,s.z);
+    if(!weather.rain&&!weather.snow&&!s.hit&&!painted)return;
+    const w=overlay.clientWidth,h=overlay.clientHeight;
+    if(w!==overlay.width||h!==overlay.height){overlay.width=w;overlay.height=h;}
+    ctx.clearRect(0,0,w,h);
+    painted=!!(weather.rain||weather.snow||s.hit);
+    if(s.hit>.48){
+      const glow=ctx.createRadialGradient(w*.5,h*.5,h*.22,w*.5,h*.5,Math.hypot(w,h)/2);
+      glow.addColorStop(0,'#e5544200');glow.addColorStop(1,'#ed49377d');
+      ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+    }
+    for(const snow of [true,false]){
+      const amount=snow?weather.snow:weather.rain;
+      if(!amount)continue;
+      ctx.strokeStyle=snow?'#f4faff':'#dfeffc';
+      ctx.globalAlpha=amount*(snow?.65:.26);
+      ctx.lineWidth=snow?1.9:1;
+      ctx.beginPath();
+      const n=Math.min(390,Math.max(85,w*h/4250));
+      for(let i=0;i<n;i++){
+        const depth=A.hash(s.seed,i,90),dy=(snow?63:595)*(.64+depth*.7);
+        const t=s.time+12.5, lane=A.hash(s.seed,i,89);
+        const x=(lane*w+t*(snow?17:86)+s.z*(lane-.5)*1.7+1e3*w)%w;
+        const y=(A.hash(s.seed,i,91)*h+t*dy+s.z*depth*1.3)%h;
+        const spread=(x-w*.5)*s.v*.00016;
+        ctx.moveTo(x,y);
+        ctx.lineTo(x+(snow?.6:2.6)+spread,y+(snow?1.7:9+depth*9));
+      }
+      ctx.stroke();ctx.globalAlpha=1;
+    }
+  }
   function frame(now){
     const elapsed=Math.min(.11,Math.max(0,(now-last)/1000));last=now;
     const controls=getInput();
     if(state==='menu'){
       if(!reduced.matches)menuShift+=elapsed*6.4;
-      menuDemo.z=menuShift;
+      menuDemo.z=menuShift;menuDemo.time=menuShift/6.4;
       R.render(menuDemo,zero,true);
     }else if(state==='count'){
       count=Math.max(0,count-elapsed);R.render(run,controls);
@@ -213,6 +258,7 @@
       }
       if(run)R.render(run,state==='drive'?controls:zero);
     }
+    effects(state==='menu'?menuDemo:run);
     audioFrame(state==='drive' || state==='count');
     requestAnimationFrame(frame);
   }

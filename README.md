@@ -21,7 +21,9 @@ GitHub Pages serves the root of the `main` branch. Keep relative links intact wh
 
 Atlas route seeds can be reused by selecting the same mode and typing the seed, or by using `games/outrun-atlas/?seed=CODE`. The geometry is computed on demand from the seed and distance rather than read from a fixed track. Records are kept per mode in local storage.
 
-Atlas uses native WebGL for its 3D meshes, depth-tested road, and follow camera. A Canvas compatibility view is used when WebGL cannot start.
+Atlas uses native WebGL for its follow camera, cars, textured road and terrain. The landscape generator caches a moving window of cross-sections, with seeded props, cut slopes and guardrails. Two local WebP atlases provide the distant horizons and foliage. The Canvas compatibility view shares the terrain and collision model.
+
+Hills affect acceleration. Snow, rain and rally gravel reduce traction and increase stopping distance. The six-speed automatic transmission drives the tachometer and engine sound. Try the seeds `CEDAR` for a mountain forest, `GOA` for coastal rain, `VYRA` for snow, `CANYON` for sunset and `EVEREST` for red rock.
 
 ### Redline Rivals
 

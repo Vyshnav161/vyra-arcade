@@ -1,11 +1,11 @@
-/* Procedural pseudo-3D artwork. Everything is drawn in Canvas, no external art. */
+/* Canvas compatibility view shares the same road and scenery chunks as WebGL. */
 (() => {
   'use strict';
   const A=window.Atlas, {STEP,clamp,lerp,hash}=A, drawCount=83;
+  const L=window.AtlasLandscape,chunk=L.createCache();
   const colors=['#f9a467','#8cd2f3','#f6d4e3','#bdffa6','#ceacff','#f2f1fb'];
   const canvas=document.querySelector('#world'), g=canvas.getContext('2d',{alpha:false});
-  const layers=document.createElement('canvas'), bg=layers.getContext('2d',{alpha:false});
-  let w=0,h=0,dpr=1, cache='';
+  let w=0,h=0,dpr=1;
   const polygon=(c, coords, ctx=g)=>{
     ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(coords[0],coords[1]);
     for(let k=2;k<coords.length;k+=2)ctx.lineTo(coords[k],coords[k+1]);ctx.closePath();ctx.fill();
@@ -15,67 +15,33 @@
     const r=Math.min(1.6,window.devicePixelRatio||1);
     if(cw===w&&ch===h&&dpr===r)return;
     w=Math.max(1,cw); h=Math.max(1,ch); dpr=r;canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);
-    layers.width=Math.max(1,Math.round(w));layers.height=Math.max(1,Math.round(h));cache='';
     g.setTransform(r,0,0,r,0,0);
   }
-  function backdrop(seed,region,hy,offset){
-    const r=A.regions[region], key=seed+':'+region+':'+Math.round(hy);
-    if(key!==cache){
-      cache=key;
-      const sky=bg.createLinearGradient(0,0,0,Math.max(1,hy*1.29));
-      sky.addColorStop(0,r.sky);sky.addColorStop(.78,r.fog);sky.addColorStop(1,r.field);
-      bg.fillStyle=sky;bg.fillRect(0,0,w,h);
-      const sx=w*.73,sy=hy*.61,sr=Math.max(17,Math.min(w,h)*.068);
-      if(r.surface==='Rain'){
-        for(let i=0;i<18;i++){const x=hash(seed,i,77)*w,y=hash(seed,i,78)*hy*.65;bg.fillStyle='#f4e3fc70';bg.fillRect(x,y,1,1);}
-      }
-      const halo=bg.createRadialGradient(sx,sy,sr*.3,sx,sy,sr*2.5);
-      halo.addColorStop(0,r.flare+'a0');halo.addColorStop(1,r.flare+'00');
-      bg.fillStyle=halo;bg.fillRect(sx-sr*2.5,sy-sr*2.5,sr*5,sr*5);
-      bg.fillStyle=r.flare;bg.beginPath();bg.arc(sx,sy,sr,0,Math.PI*2);bg.fill();
-      for(let d=0;d<3;d++){
-        const range=[.27,.18,.105][d]*(r.surface==='Snow'?1.34:1);
-        const step=w/30, pts=[-step,h];
-        for(let i=-1;i<=31;i++){
-          const crag=(.12+hash(seed+region*73,i,d+6)*.88)*h*range;
-          const slope=Math.sin(i*.32+d*2)*h*.032;
-          pts.push(i*step,hy+h*d*.021-crag-slope+h*.042);
-        }
-        pts.push(w+step,h);
-        polygon([r.ridge,r.hills,r.verge][d],pts,bg);
-      }
-    }
-    // Wrap the backdrop texture to add a little yaw parallax.
-    const slide=clamp(offset,-w*.12,w*.12);
-    if(slide>0)g.drawImage(layers,slide-w,0,w,h);else if(slide<0)g.drawImage(layers,slide+w,0,w,h);
-    g.drawImage(layers,slide,0,w,h);
+  const css=c=>'rgb('+c.map(v=>Math.round(v*255)).join(',')+')';
+  function backdrop(weather,hy,offset){
+    const sky=L.horizons,top=css(L.tone('fog',weather));
+    g.fillStyle=top;g.fillRect(0,0,w,h);
+    if(!sky.naturalWidth)return;
+    const span=clamp(w/h*.51,.36,.97)*sky.width;
+    const left=clamp((sky.width-span)*.5+offset,0,sky.width-span);
+    const draw=i=>g.drawImage(sky,left,(i+.014)*sky.height/5,span,sky.height*.194,0,0,w,hy*1.04);
+    draw(weather.from);
+    g.globalAlpha=weather.t;draw(weather.to);g.globalAlpha=1;
   }
   function quad(c,a,b,off,wid){
     polygon(c,[a.x+(off-wid)*a.f,a.y,a.x+(off+wid)*a.f,a.y,b.x+(off+wid)*b.f,b.y,b.x+(off-wid)*b.f,b.y]);
   }
-  function roadside(x,y,f,type,t,r){
-    const scale=Math.min(f,95), ph=(1.8+t*2.3)*scale;
-    if(scale<.7||x< -ph||x>w+ph)return;
-    if(r.name==='Cedar Divide'||r.surface==='Snow'){
-      g.fillStyle='#303239';g.fillRect(x-scale*.09,y-ph*.46,scale*.18,ph*.46);
-      for(let j=0;j<3;j++){
-        const bot=y-ph*(.17+j*.18), ww=scale*(.77-j*.14);
-        polygon(j===2?r.hills:r.ridge,[x-ww,bot,x,bot-ph*.44,x+ww,bot]);
-        if(r.surface==='Snow')polygon('#e3eef2',[x,bot-ph*.44,x+ww*.48,bot-ph*.20,x+ww*.16,bot-ph*.23,x-ww*.25,bot-ph*.17]);
-      }
-    }else if(type<.37){
-      g.fillStyle='#434350';g.fillRect(x-scale*.08,y-ph,scale*.16,ph);
-      g.fillStyle=r.flare;g.fillRect(x-scale*.32,y-ph,scale*.64,Math.max(1,scale*.12));
-      if(r.surface==='Rain'){
-        const halo=g.createRadialGradient(x,y-ph,0,x,y-ph,scale*.85);
-        halo.addColorStop(0,r.flare+'9a');halo.addColorStop(1,r.flare+'00');g.fillStyle=halo;g.fillRect(x-scale*.9,y-ph-scale*.9,scale*1.8,scale*1.8);
-      }
-    }else if(type<.65){
-      const k=ph*.48;
-      polygon(r.ridge,[x-k*.71,y,x-k*.59,y-k*.38,x-k*.24,y-k*.63,x+k*.36,y-k*.57,x+k*.92,y]);
-      polygon(r.hills,[x-k*.59,y-k*.38,x-k*.24,y-k*.63,x+k*.36,y-k*.57,x+k*.05,y-k*.38]);
-    }else{
-      const k=ph*.4; polygon(r.ridge,[x-k*.7,y,x-k*.38,y-k*.46,x-k*.1,y-k*.28,x+k*.11,y-k*.57,x+k*.42,y-k*.38,x+k*.74,y]);
+  function roadside(a,b,bank,side,width){
+    const x=side*(width+1.95);
+    if(bank.rail){
+      polygon('#79838d',[a.x+x*a.f,a.y-.45*a.f,b.x+x*b.f,b.y-.45*b.f,b.x+x*b.f,b.y-.78*b.f,a.x+x*a.f,a.y-.78*a.f]);
+      g.fillStyle='#505358';g.fillRect(a.x+x*a.f,a.y-.79*a.f,.12*a.f,.81*a.f);
+    }
+    if(!L.vegetation.naturalWidth)return;
+    for(const p of bank.props){
+      const pw=p.w*a.f,ph=p.h*a.f,x=a.x+(width+p.d)*side*a.f,y=a.y-p.y*a.f;
+      if(x+pw*.5<0||x-pw*.5>w||ph<2)continue;
+      g.drawImage(L.vegetation,...L.atlas[p.asset],x-pw*.5,y-.96*ph,pw,ph);
     }
   }
   function car(x,y,ww,color,van=false,tilt=0,player=false,boost=false){
@@ -115,7 +81,9 @@
     const carY=h*(narrow?.77:.858), carWidth=clamp(w*(narrow?.23:.134),68,164);
     const cameraZ=8.7, baseCam=now.height+cameraZ*(carY-hy)/focal;
     const slope=(A.road(seed,z+8,mode).height-now.height)/8;
-    backdrop(seed,now.region,hy,-input.steer*w*.018);
+    const weather=A.climate(seed,z);
+    const mid=menu&&w>720?w*.72:w*.5;
+    backdrop(weather,hy,s.heading*130);
     const baseIndex=Math.floor((z-cameraZ+1.4)/STEP), zs=baseIndex*STEP;
     let worldX=0, yaw=0;
     const out=[];
@@ -123,7 +91,7 @@
       const loc=i===0?z-cameraZ+1.4:zs+i*STEP, d=loc-z+cameraZ, q=A.road(seed,loc,mode);
       if(i>0){const span=loc-out[i-1].loc;const k=A.road(seed,loc-span*.5,mode).curve;worldX+=yaw*span+k*span*span*.5;yaw+=k*span;}
       const f=focal/Math.max(1,d);
-      out.push({x:w*.5+(worldX-s.x)*f,y:hy+(baseCam-q.height+clamp(slope,-.13,.13)*(loc-z)*.62)*f,f,d,loc,q});
+      out.push({x:mid+(worldX-s.x)*f,y:hy+(baseCam-q.height+clamp(slope,-.13,.13)*(loc-z)*.62)*f,f,d,loc,q});
     }
     const spriteMap=new Map();
     if(!menu)for(const t of s.traffic){
@@ -137,32 +105,33 @@
       const u=clamp((loc-a.loc)/(b.loc-a.loc),0,1), f=focal/d;
       return {x:w*.5+lerp((a.x-w*.5)/a.f,(b.x-w*.5)/b.f,u)*f,y:hy+lerp((a.y-hy)/a.f,(b.y-hy)/b.f,u)*f,f};
     };
-    const rally=mode==='rally', asphalt=rally?['#4c4547','#51484a']:r.surface==='Rain'?['#303646','#373d50']:['#373b46','#3b404c'];
+    const rally=mode==='rally';
     for(let i=drawCount-1;i>=0;i--){
       const a=out[i],b=out[i+1];
       if(a.d<1||a.y<b.y-.7)continue;
       const width=a.q.width;
-      const idx=baseIndex+i, odd=idx%2;
-      const crossY=Math.min(a.y,h+5);
-      g.fillStyle=odd?r.field:r.verge;g.fillRect(0,Math.max(0,b.y),w,Math.max(0,crossY-b.y+1));
-      quad(odd?'#393843':'#edb787',a,b,0,width+.24);
-      quad(asphalt[odd],a,b,0,width);
-      if(!rally){
-        if(idx%3!==1){for(const v of [-1,1])quad('#fff1bbad',a,b,v*width/3,.051);}
-        for(const v of [-1,1])quad('#ede6cfa6',a,b,v*(width-.20),.048);
-      }else if(idx%3===0){
-        for(const v of [-1,1])quad('#d0b99c55',a,b,v*width*.64,.06);
-      }
-      if(i>24){
-        g.fillStyle=r.fog+Math.round(clamp((i-24)*1.85,0,109)).toString(16).padStart(2,'0');
-        g.fillRect(0,Math.max(0,b.y),w,Math.max(0,crossY-b.y+1));
-      }
+      const idx=baseIndex+i,part=chunk(s,idx),next=chunk(s,idx+1);
+      g.fillStyle=css(L.tone('land',part.weather));g.fillRect(0,b.y,w,Math.max(0,a.y-b.y+1));
       for(const side of [-1,1]){
-        const rng=hash(seed,idx,side===1?111:112);
-        if(rng<.49 && i>1){
-          const off=(width+1.6+hash(seed,idx,side===1?113:114)*8)*side;
-          roadside(a.x+off*a.f,a.y,a.f,rng*2,hash(seed,idx,60),r);
+        const key=side===1?'right':'left',u=part[key],v=next[key];
+        const pt=(p,bank,k)=>[p.x+p.f*side*(width+L.offsets[k]),p.y-p.f*bank.heights[k]];
+        for(let k=L.offsets.length-1;k>0;k--){
+          polygon(css(u.colors[k]),[...pt(a,u,k),...pt(b,v,k),...pt(b,v,k-1),...pt(a,u,k-1)]);
         }
+      }
+      quad(css(part.color),a,b,0,width);
+      for(const side of [-1,1]){
+        if(!rally){
+          quad('#ede6cd',a,b,side*(width-.25),.076);
+          const dash={x:lerp(a.x,b.x,.42),y:lerp(a.y,b.y,.42),f:lerp(a.f,b.f,.42)};
+          quad('#f4edd9',a,dash,side*width/3,.073);
+        }
+        quad('#17172120',a,b,side*.81,.19);
+        roadside(a,b,side===1?part.right:part.left,side,width);
+      }
+      if(i>20){
+        g.globalAlpha=clamp((i-20)*.015,0,.78);g.fillStyle=css(L.tone('fog',weather));
+        g.fillRect(0,b.y,w,Math.max(0,a.y-b.y+1));g.globalAlpha=1;
       }
       if(!menu&&s.nextGate>=a.loc&&s.nextGate<b.loc){
         const p=getPoint(i,s.nextGate);if(p)gate(p,width,r);
@@ -173,17 +142,7 @@
         if(p)car(p.x+t.lane*width*2/3*p.f,p.y,(t.van?2.24:2.01)*p.f,colors[t.color],t.van);
       }
     }
-    if(!menu){
-      if(r.surface==='Rain'||r.surface==='Snow'){
-        g.strokeStyle=r.surface==='Rain'?'#f7def74d':'#e9faff89';g.lineWidth=1;g.beginPath();
-        for(let i=0;i<33;i++){
-          const velocity=r.surface==='Rain'?280:43, x=(hash(seed,i,124)*w+s.time*(r.surface==='Rain'?120:21))%w,y=(hash(seed,i,121)*h+s.time*velocity)%h;
-          g.moveTo(x,y);g.lineTo(x+(r.surface==='Rain'?6:2),y+(r.surface==='Rain'?17:2));
-        }g.stroke();
-      }
-      if(s.hit>0 && Math.floor(s.hit*14)%2){g.fillStyle='#f5636940';g.fillRect(0,0,w,h);}
-      car(w*.5+input.steer*5,carY,carWidth,A.cars[s.car].color,false,-s.heading*.55,true,s.boosting);
-    }
+    car(mid+input.steer*5,carY,menu?Math.min(w*.32,h*.44):carWidth,A.cars[s.car].color,false,-s.lean*.16,true,s.boosting);
   }
   window.AtlasRenderer={render};
 })();
