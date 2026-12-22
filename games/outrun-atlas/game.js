@@ -72,7 +72,7 @@
     $('previewLocation').textContent=A.regions[A.regionIndex(menuDemo.seed,0)].name;
   }
   function resetDemo(){
-    prevSeed=routeInput.value.trim().replace(/[^a-zA-Z0-9 _-]/g,'');
+    prevSeed=routeInput.value.toUpperCase().trim().replace(/[^A-Z0-9 _-]/g,'');
     menuDemo=A.create(A.seedOf(prevSeed.toUpperCase()),o.mode,o.car);menuShift=0;previewLabel();
   }
   routeInput.addEventListener('input',resetDemo);
@@ -114,6 +114,7 @@
     if(D.open)D.close();
     release();initSound();
     const seed=cleanSeed();
+    if(seed!==prevSeed)resetDemo();
     run=A.create(A.seedOf(seed),o.mode,o.car);run.label=seed;
     state='count';count=2.5;accumulator=0;shown=0;
     view('running');hud('READY');
@@ -121,7 +122,7 @@
   }
   function home(){
     if(D.open)D.close();
-    release();state='menu';run=null;
+    release();state='menu';run=null;redraw=true;
     view('menu');updateSetup();audioFrame(false);
     $('start').focus({preventScroll:true});
   }
@@ -171,14 +172,14 @@
   }
   function pause(){
     if(state!=='drive'&&state!=='count')return;
-    state='paused';release();audioFrame(false);
+    state='paused';redraw=true;release();audioFrame(false);
     const actions=[['Resume',resume],['Restart route',start]];
     if(run.z>0)actions.push(['Finish run',()=>{D.close();run.ended='Run finished';end();}]);
     actions.push(['Garage',home]);
     reveal('Paused','Route '+run.label+' · '+(run.z/1000).toFixed(2)+' km',actions);
   }
   function end(){
-    state='end';release();audioFrame(false);view('ended');hud('');
+    state='end';redraw=true;release();audioFrame(false);view('ended');hud('');
     const score=Math.floor(run.points), km=run.z/1000, old=o.records[run.mode];
     const best=!old||!Number.isFinite(old.score)||score>old.score;
     if(best){o.records[run.mode]={score,km};save();}
@@ -237,7 +238,21 @@
       ctx.stroke();ctx.globalAlpha=1;
     }
   }
+  let redraw=true;
+  const invalidate=()=>{redraw=true;};
+  window.addEventListener('resize',invalidate);
+  for(const image of [window.AtlasLandscape.horizons,window.AtlasLandscape.vegetation]){
+    image.addEventListener('load',invalidate);
+  }
+  app.addEventListener('click',invalidate);
+  routeInput.addEventListener('input',invalidate);
   function frame(now){
+    // Avoid rebuilding a still scene. Keep driving at the display refresh rate.
+    const idle=state==='paused'||state==='end'||(state==='menu'&&reduced.matches);
+    if(!redraw && (idle || (state==='menu'&&now-last<32))){
+      requestAnimationFrame(frame);return;
+    }
+    redraw=false;
     const elapsed=Math.min(.11,Math.max(0,(now-last)/1000));last=now;
     const controls=getInput();
     if(state==='menu'){

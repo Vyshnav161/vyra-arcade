@@ -1,6 +1,6 @@
 /* Cross-sections run from rear bumper to nose. Dimensions are in metres. */
 window.AtlasVehicle=({quad,tri},pose,body,van,player,state,light)=>{
-  const {rgb,shade,mix}=window.AtlasLandscape;
+  const {rgb,shade}=window.AtlasLandscape;
   const cs=Math.cos(pose.yaw),sn=Math.sin(pose.yaw),detailed=player||pose.z<45;
   const hatch=player&&state.car===1,gt=player&&state.car===2;
   const roll=player?state.lean*.115:0,nod=player?state.accel*.0028:0;
@@ -48,7 +48,7 @@ window.AtlasVehicle=({quad,tri},pose,body,van,player,state,light)=>{
     quad(q(.91,base-.1,rear),q(.90,.8,front),q(rw,top,topZ),q(rw,top,backZ),shade(paint,.74),6);
     quad(q(.921,base+.024,rear+.22),q(.912,.903,front-.16),q(rw+.036,top-.063,topZ-.024),
       q(rw+.036,top-.063,backZ+.12),glass,7);
-    quad(q(.922,.91,-.34),q(.922,.91,-.26),q(rw+.04,top-.047,-.23),q(rw+.04,top-.047,-.31),black);
+    if(hatch||van)quad(q(.941,base+.03,-.34),q(.941,base+.03,-.26),q(rw+.055,top-.066,-.23),q(rw+.055,top-.066,-.31),black);
     if(detailed){
       quad(q(1.004,.2,-1.05),q(1.004,.18,1.04),q(.99,.29,1.04),q(.99,.29,-1.05),black);
       quad(q(.977,.28,-.93),q(.969,.36,.71),q(.987,.39,.71),q(.99,.39,-.93),shade(paint,1.18));
@@ -58,18 +58,23 @@ window.AtlasVehicle=({quad,tri},pose,body,van,player,state,light)=>{
     }
   }
   quad(p(-.91,base,rear),p(.91,base,rear),p(rw,top,backZ),p(-rw,top,backZ),paint,6);
-  function rearWindow(x,t){
+  function rearWindow(x,t,inset=0){
     return p(x*(glassEdge+(rw-.057-glassEdge)*t),base+(top-base)*t+.012,
-      rear+(backZ-rear)*t-.016,.5+x*.35,.94-t*.69);
+      rear+(backZ-rear)*t-.016-inset,.5+x*.35,.94-t*.69);
   }
   quad(rearWindow(-1,.045),rearWindow(1,.045),rearWindow(1,.95),rearWindow(-1,.95),glass,7);
   if(detailed)for(const t of [.15,.29,.43,.57,.71,.85]){
-    quad(rearWindow(-.98,t),rearWindow(.98,t),rearWindow(.98,t+.009),rearWindow(-.98,t+.009),gun);
+    quad(rearWindow(-.98,t,.005),rearWindow(.98,t,.005),rearWindow(.98,t+.009,.005),rearWindow(-.98,t+.009,.005),gun);
   }
   quad(p(-.9,.812,front),p(.9,.812,front),p(rw,top,topZ),p(-rw,top,topZ),glass,7);
   roof(top,-rw,backZ,rw,topZ,gt?gun:paint,6);
   panel(0,top-.036,backZ-.03,rw*2,.047,shade(paint,1.08),6);
   panel(0,.43,-2.19,1.772,.315,black);
+  if(detailed){
+    panel(0,.763,-2.19,.094,.045,gun);
+    panel(0,.775,-2.194,.072,.018,silver);
+    panel(0,.178,-2.203,1.59,.048,black);
+  }
   panel(0,.215,-2.193,1.59,.115,black);
   panel(0,.36,-2.195,1.64,.062,shade(paint,.89),6);
   panel(0,.645,-2.201,1.63,.026,lit?rgb('#ff6942'):rgb('#a6211f'));
@@ -110,7 +115,16 @@ window.AtlasVehicle=({quad,tri},pose,body,van,player,state,light)=>{
   panel(0,.445,-2.216,.435,.146,rgb('#f5e8c9'));
   if(detailed){
     // Small stamped plate and diffuser fins.
-    for(let i=0;i<7;i++)panel((i-3)*.048,.473,-2.222,.019+i%2*.008,.088,gun);
+    const stamp=(x1,y1,x2,y2)=>{
+      const x=x2-x1,y=y2-y1,d=.009/Math.hypot(x,y);
+      const q=(x,y)=>p(x,.472+y,-2.223);
+      quad(q(x1-y*d,y1+x*d),q(x2-y*d,y2+x*d),q(x2+y*d,y2-x*d),q(x1+y*d,y1-x*d),black);
+    };
+    stamp(-.172,.092,-.14,0);stamp(-.14,0,-.108,.092);
+    stamp(-.08,.092,-.05,.047);stamp(-.02,.092,-.05,.047);stamp(-.05,.047,-.05,0);
+    stamp(.014,0,.014,.092);stamp(.014,.086,.072,.086);stamp(.07,.086,.07,.048);
+    stamp(.07,.048,.014,.048);stamp(.038,.048,.078,0);
+    stamp(.105,0,.14,.092);stamp(.14,.092,.173,0);stamp(.116,.033,.161,.033);
     for(const x of [-.39,-.2,0,.2,.39])panel(x,.18,-2.204,.024,.134,gun);
     if(lit)panel(0,top-.077,backZ-.104,.48,.027,rgb('#ff3d22'));
     if(player){

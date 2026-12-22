@@ -107,7 +107,7 @@
   }
   function create(seed,mode='highway',car=0){
     mode=modes[mode]?mode:'highway'; car=cars[car]?car:0;
-    return {seed:seed>>>0,mode,car,z:0,x:0,v:0,heading:0,time:0,points:0,health:100,nitro:68,
+    return {seed:seed>>>0,mode,car,z:0,x:0,v:0,heading:0,bearing:0,time:0,points:0,health:100,nitro:68,
       gear:1,rpm:900,shiftTime:0,accel:0,lean:0,braking:false,offroad:false,
       remaining:modes[mode].timed?30:Infinity,nextGate:750,gates:0,passed:0,combo:0,comboTime:0,
       overtakes:0,near:0,hit:0,boosting:false,traffic:[],nextSpawn:150,spawnId:0,ended:null,notice:null,noticeTime:0};
@@ -160,6 +160,7 @@
     s.lean=lerp(s.lean,(s.heading*1.7+route.curve*s.v)*speed,1-Math.exp(-dt*5.2));
     const slip=route.curve*s.v*.85/Math.sqrt(grip);
     s.x+=s.v*(s.heading-slip)*dt;
+    s.bearing+=route.curve*s.v*dt;
     s.z+=s.v*dt;
     const side=Math.sign(s.x)||1;
     if(Math.abs(s.x)>route.width+.78 && rail(s.seed,s.z,side,s.mode)){
